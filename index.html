@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Sentence Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1a237e;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        select, input[type="text"] {
+            padding: 12px 18px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #ff8a65;
+            box-shadow: 0 0 0 3px rgba(255, 138, 101, 0.3);
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 14px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #generate-button {
+            background-color: #1a237e;
+            color: white;
+        }
+
+        #clear-button {
+            background-color: #ef5350;
+            color: white;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        #sentences-container {
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: left;
+            min-height: 250px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        #sentences-container ul {
+            list-style-type: decimal;
+            padding-left: 25px;
+            margin: 0;
+        }
+
+        #sentences-container li {
+            margin-bottom: 15px;
+            line-height: 1.8;
+            font-size: 1.1em;
+            color: #444;
+        }
+
+        @media (max-width: 600px) {
+            .input-group, .buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            select, input[type="text"] {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Word Sentence Generator</h1>
+        <div class="input-group">
+            <select id="wordType">
+                <option value="verb">Verb</option>
+                <option value="adjective">Adjective</option>
+                <option value="noun">Noun</option>
+                <option value="adverb">Adverb</option>
+            </select>
+            <input type="text" id="wordInput" placeholder="Enter a word or phrase">
+        </div>
+        <div class="buttons">
+            <button id="generate-button" class="button">Generate Sentences</button>
+            <button id="clear-button" class="button">Clear</button>
+        </div>
+        <div id="sentences-container">
+            <p style="text-align: center; color: #757575;">Your sentences will appear here...</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateBtn = document.getElementById('generate-button');
+            const clearBtn = document.getElementById('clear-button');
+            const wordTypeSelect = document.getElementById('wordType');
+            const wordInput = document.getElementById('wordInput');
+            const sentencesContainer = document.getElementById('sentences-container');
+
+            // Hardcoded sample sentences for demonstration
+            // Note: In a real-world application, this data would likely come from an API or a more extensive database.
+            const sampleSentences = {
+                'verb': [
+                    'We decided to **(word)** to the store to get some milk.',
+                    'The birds **(word)** beautifully in the morning, their songs filling the air.',
+                    'Can you **(word)** this document before the meeting starts?',
+                    'He promised to **(word)** the homework by tonight, but he hasn\'t started yet.',
+                    'They need to **(word)** a solution to the problem before it escalates.',
+                    'The athletes will **(word)** hard for the upcoming championship.',
+                    'I love to **(word)** new places and learn about different cultures.',
+                    'The chef will **(word)** a delicious meal for all of us.',
+                    'Please **(word)** your seatbelt before the car moves.',
+                    'We should **(word)** our efforts to finish this project on time.'
+                ],
+                'adjective': [
+                    'The sky was a **(word)** shade of blue after the storm.',
+                    'She wore a **(word)** dress to the party, which caught everyone\'s eye.',
+                    'His performance was truly **(word)** and left the audience in awe.',
+                    'It was a **(word)** day for a picnic, with plenty of sunshine.',
+                    'They live in a **(word)** house on the hill, overlooking the entire town.',
+                    'The movie had a **(word)** ending that nobody saw coming.',
+                    'He has a very **(word)** personality and is always fun to be around.',
+                    'I am so **(word)** about the upcoming trip to the mountains.',
+                    'The food at the new restaurant was incredibly **(word)**.',
+                    'It was a **(word)** choice to make under pressure, but she handled it well.'
+                ],
+                'noun': [
+                    'The antique **(word)** was a gift from her grandmother.',
+                    'We saw a beautiful **(word)** on our walk through the forest.',
+                    'He took a deep breath of the fresh mountain **(word)**.',
+                    'The team celebrated their victory with a brand new **(word)**.',
+                    'The **(word)** is an important part of the ecosystem, providing shelter for many animals.',
+                    'She carefully placed the precious **(word)** on the shelf.',
+                    'The **(word)** was a symbol of their friendship and loyalty.',
+                    'His most valuable **(word)** is a collection of old stamps.',
+                    'The city is known for its beautiful public **(word)**.',
+                    'The new **(word)** arrived on time and was very helpful with the move.'
+                ],
+                'adverb': [
+                    'He ran **(word)** to catch the bus before it left.',
+                    'The cat crept **(word)** through the tall grass, hunting for its prey.',
+                    'She spoke **(word)** and clearly so everyone in the room could hear.',
+                    'The project was completed **(word)** ahead of schedule.',
+                    'He walked **(word)** down the lonely street, deep in thought.',
+                    'They answered the questions **(word)** and with great confidence.',
+                    'The baby slept **(word)** in its crib, not making a sound.',
+                    'She solved the puzzle **(word)** and without any help.',
+                    'The car drove **(word)** along the winding road, enjoying the scenic view.',
+                    'He smiled **(word)** as he received the prestigious award.'
+                ]
+            };
+
+            const generateSentences = () => {
+                const word = wordInput.value.trim();
+                const wordType = wordTypeSelect.value;
+                
+                if (word === '') {
+                    sentencesContainer.innerHTML = '<p style="color: #ef5350; text-align: center;">Please enter a word or phrase.</p>';
+                    return;
+                }
+
+                const sentences = sampleSentences[wordType];
+                if (sentences) {
+                    let htmlList = '<ul>';
+                    sentences.forEach((sentence) => {
+                        const newSentence = sentence.replace('(word)', `<b>${word}</b>`);
+                        htmlList += `<li>${newSentence}</li>`;
+                    });
+                    htmlList += '</ul>';
+                    sentencesContainer.innerHTML = htmlList;
+                } else {
+                    sentencesContainer.innerHTML = '<p style="color: #ef5350; text-align: center;">No sentences available for this word type.</p>';
+                }
+            };
+
+            const clearActivity = () => {
+                wordInput.value = '';
+                wordTypeSelect.value = 'verb';
+                sentencesContainer.innerHTML = '<p style="text-align: center; color: #757575;">Your sentences will appear here...</p>';
+            };
+
+            generateBtn.addEventListener('click', generateSentences);
+            clearBtn.addEventListener('click', clearActivity);
+
+            wordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    generateSentences();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
